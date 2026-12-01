@@ -87,7 +87,7 @@ const observer = new IntersectionObserver((entries) => {
     });
 }, observerOptions);
 
-document.querySelectorAll('.section, .hero-content').forEach(section => {
+document.querySelectorAll('.section').forEach(section => {
     section.classList.add('fade-in-section');
     observer.observe(section);
 });
@@ -208,7 +208,8 @@ function applyTheme(theme) {
     }
 }
 
-const savedTheme = localStorage.getItem('theme') || 'dark';
+const urlTheme = new URLSearchParams(window.location.search).get('theme');
+const savedTheme = (urlTheme === 'light' || urlTheme === 'dark') ? urlTheme : (localStorage.getItem('theme') || 'dark');
 applyTheme(savedTheme);
 
 if (themeToggleBtn) {

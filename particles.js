@@ -157,8 +157,8 @@ function init() {
 function drawConstellations() {
     const light = isLightTheme();
     const maxDist = 125;
-    const strokeBase = light ? '0, 102, 255' : '0, 242, 255';
-    const maxAlpha = light ? 0.14 : 0.16;
+    const strokeBase = light ? '2, 132, 199' : '0, 242, 255';
+    const maxAlpha = light ? 0.11 : 0.16;
 
     for (let i = 0; i < starsArray.length; i++) {
         const a = starsArray[i];
