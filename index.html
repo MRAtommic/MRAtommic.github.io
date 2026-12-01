@@ -52,12 +52,40 @@
     <main>
         <section id="home" class="hero">
             <div class="hero-content">
-                <div class="hero-text">
-                    <h1>Weeraphat Chuenchob</h1>
+                <div class="hero-terminal" aria-hidden="true">
+                    <span class="term-path">~/bio</span>
+                    <span class="term-cmd" id="whoami-cmd">$ whoami</span>
+                    <span class="term-block"></span>
+                </div>
+
+                <div class="hero-stage" id="hero-stage">
+                    <div class="hero-aura" aria-hidden="true">
+                        <span class="hero-ring"></span>
+                    </div>
+                    <div class="floating-code">chromadb.Client()</div>
+                    <div class="floating-code accent">MobileNetV2()</div>
+                    <div class="floating-code">gemini.generate()</div>
+                    <div class="floating-code">pytesseract.ocr()</div>
+                    <div class="floating-code accent">ws.send(order)</div>
+                    <div class="floating-code">{"status": "200 OK"}</div>
+                    <div class="floating-code">sheets.append_row()</div>
+                    <div class="floating-code">flask.route('/chat')</div>
+                    <div class="floating-code accent">TensorFlow</div>
+                    <img src="hero-portrait.png" alt="Weeraphat Chuenchob" class="hero-cutout" id="hero-cutout"
+                        role="button" tabindex="0" aria-label="Switch portrait photo" title="Click to switch photo">
+                </div>
+
+                <div class="hero-identity">
+                    <div class="cutout-dots" id="cutout-dots" aria-label="Choose portrait">
+                        <button type="button" class="cutout-dot active" data-index="0" aria-label="Portrait 1"></button>
+                        <button type="button" class="cutout-dot" data-index="1" aria-label="Portrait 2"></button>
+                        <button type="button" class="cutout-dot" data-index="2" aria-label="Portrait 3"></button>
+                    </div>
+                    <p class="hero-comment">// 4th-year IT student · KMUTNB</p>
+                    <h1>Weeraphat <span class="highlight">Chuenchob</span></h1>
                     <p class="subtitle"><span class="typing-text">Software &amp; Web Developer</span><span
                             class="cursor-blink">|</span></p>
-                    <p class="hero-bio">4th-year IT student at KMUTNB building workflow automation, full-stack web
-                        apps, and practical AI tools.</p>
+                    <p class="hero-bio">Building workflow automation, full-stack web apps, and practical AI tools.</p>
                     <div class="hero-actions">
                         <a href="#projects" class="cta-btn">View My Work</a>
                         <a href="resume.pdf" download class="cta-btn cta-secondary">Download CV</a>
@@ -69,26 +97,6 @@
                                 class="fas fa-envelope"></i></a>
                         <a href="https://www.instagram.com/vvvcv803/" target="_blank" rel="noopener noreferrer"
                             class="social-btn instagram" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    </div>
-                </div>
-
-                <div class="hero-visual">
-                    <div class="glass-card hero-card">
-                        <div class="hero-avatar-wrap" id="hero-avatar-wrap" role="button" tabindex="0"
-                            aria-label="Switch profile photo" title="Click to switch photo">
-                            <img src="profile.png" alt="Weeraphat Chuenchob" class="hero-avatar" id="hero-avatar">
-                            <span class="photo-hint" aria-hidden="true"><i class="fas fa-camera"></i> <span
-                                    id="photo-counter">1 / 3</span></span>
-                        </div>
-                        <div class="hero-card-meta">
-                            <p class="hero-card-caption">KMUTNB · IT Year 4</p>
-                            <div class="photo-dots" id="photo-dots" aria-label="Choose profile photo">
-                                <button type="button" class="photo-dot active" data-index="0"
-                                    aria-label="Photo 1"></button>
-                                <button type="button" class="photo-dot" data-index="1" aria-label="Photo 2"></button>
-                                <button type="button" class="photo-dot" data-index="2" aria-label="Photo 3"></button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

@@ -129,10 +129,22 @@ class ShootingStar {
     }
 }
 
+let pointer = { x: null, y: null };
+
+window.addEventListener('mousemove', (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+});
+
+window.addEventListener('mouseleave', () => {
+    pointer.x = null;
+    pointer.y = null;
+});
+
 function init() {
     starsArray = [];
     shootingStarsArray = [];
-    let numberOfStars = (canvas.width * canvas.height) / 4000; // Density of stars
+    let numberOfStars = Math.min(130, Math.floor((canvas.width * canvas.height) / 6800));
     for (let i = 0; i < numberOfStars; i++) {
         starsArray.push(new Star());
     }
@@ -142,9 +154,53 @@ function init() {
     }
 }
 
+function drawConstellations() {
+    const light = isLightTheme();
+    const maxDist = 125;
+    const strokeBase = light ? '0, 102, 255' : '0, 242, 255';
+    const maxAlpha = light ? 0.14 : 0.16;
+
+    for (let i = 0; i < starsArray.length; i++) {
+        const a = starsArray[i];
+        for (let j = i + 1; j < starsArray.length; j++) {
+            const b = starsArray[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < maxDist * maxDist) {
+                const dist = Math.sqrt(distSq);
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(${strokeBase}, ${(1 - dist / maxDist) * maxAlpha})`;
+                ctx.lineWidth = 0.7;
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+            }
+        }
+
+        if (pointer.x !== null) {
+            const dx = a.x - pointer.x;
+            const dy = a.y - pointer.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 150 * 150) {
+                const dist = Math.sqrt(distSq);
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(${strokeBase}, ${(1 - dist / 150) * (maxAlpha * 1.45)})`;
+                ctx.lineWidth = 0.85;
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(pointer.x, pointer.y);
+                ctx.stroke();
+            }
+        }
+    }
+}
+
 function animate() {
     requestAnimationFrame(animate);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawConstellations();
 
     for (let i = 0; i < starsArray.length; i++) {
         starsArray[i].update();

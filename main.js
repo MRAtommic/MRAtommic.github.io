@@ -166,19 +166,25 @@ function animateBackground() {
 animateBackground();
 
 // Enhanced Cursor Glow on Interactive Elements
-const interactiveElements = document.querySelectorAll('a, button, .glass-card, .skill-tag');
+const interactiveElements = document.querySelectorAll('a, button, .glass-card, .skill-tag, .floating-code');
 
 interactiveElements.forEach(element => {
     element.addEventListener('mouseenter', () => {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         cursor.style.width = '400px';
         cursor.style.height = '400px';
-        cursor.style.background = 'radial-gradient(circle, rgba(0, 242, 255, 0.25), transparent 60%)';
+        cursor.style.background = isLight
+            ? 'radial-gradient(circle, rgba(0, 102, 255, 0.11), transparent 65%)'
+            : 'radial-gradient(circle, rgba(0, 242, 255, 0.25), transparent 60%)';
     });
 
     element.addEventListener('mouseleave', () => {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         cursor.style.width = '300px';
         cursor.style.height = '300px';
-        cursor.style.background = 'radial-gradient(circle, rgba(0, 242, 255, 0.15), transparent 60%)';
+        cursor.style.background = isLight
+            ? 'radial-gradient(circle, rgba(0, 102, 255, 0.07), transparent 68%)'
+            : 'radial-gradient(circle, rgba(0, 242, 255, 0.15), transparent 60%)';
     });
 });
 
@@ -214,51 +220,149 @@ if (themeToggleBtn) {
     });
 }
 
-/* --- Click-to-Switch Profile Photo --- */
-const avatarWrap = document.getElementById('hero-avatar-wrap');
-const avatarImg = document.getElementById('hero-avatar');
-const photoCounter = document.getElementById('photo-counter');
-const photoDots = document.querySelectorAll('.photo-dot');
-const profilePhotos = ['profile.png', 'profile-2.png', 'profile-3.png'];
-let currentPhotoIndex = 0;
+/* --- Terminal $ whoami Typing --- */
+const whoamiEl = document.getElementById('whoami-cmd');
+if (whoamiEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cmdText = '$ whoami';
+    whoamiEl.textContent = '$ ';
+    let cmdIdx = 2;
+    const typeCmd = () => {
+        if (cmdIdx <= cmdText.length) {
+            whoamiEl.textContent = cmdText.slice(0, cmdIdx);
+            cmdIdx++;
+            setTimeout(typeCmd, 95 + Math.random() * 60);
+        }
+    };
+    setTimeout(typeCmd, 450);
+}
 
-if (avatarWrap && avatarImg) {
-    profilePhotos.slice(1).forEach(src => {
+/* --- Hero Stage 3D Elliptical Chip Orbit + Scroll Sink + Cutout Parallax --- */
+const heroStage = document.getElementById('hero-stage');
+const heroCutout = document.getElementById('hero-cutout');
+const floatingChips = Array.from(document.querySelectorAll('.floating-code'));
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (heroStage && floatingChips.length) {
+    const bands = [
+        { cy: 0.30, ry: 0.05, speed: 0.22, alwaysBehind: true },
+        { cy: 0.55, ry: 0.07, speed: -0.18, alwaysBehind: false },
+        { cy: 0.77, ry: 0.06, speed: 0.15, alwaysBehind: false }
+    ];
+    const bandTotals = bands.map((_, bi) => floatingChips.filter((_, i) => i % bands.length === bi).length);
+    const bandCounters = bands.map(() => 0);
+    const startAngles = floatingChips.map((_, i) => {
+        const bi = i % bands.length;
+        const pos = bandCounters[bi]++;
+        return (pos / bandTotals[bi]) * Math.PI * 2 + bi * 0.65;
+    });
+
+    let radiusX = 0;
+    let stageH = 0;
+    const measureStage = () => {
+        stageH = heroStage.offsetHeight;
+        radiusX = Math.max(0, Math.min(heroStage.offsetWidth * 0.44, window.innerWidth / 2 - 58));
+    };
+    measureStage();
+    window.addEventListener('resize', measureStage);
+
+    let stageTargetX = 0;
+    let stageTargetY = 0;
+    let stageCurX = 0;
+    let stageCurY = 0;
+    const canHover = window.matchMedia('(hover: hover)').matches;
+
+    if (canHover && !prefersReducedMotion) {
+        document.addEventListener('mousemove', (e) => {
+            stageTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
+            stageTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+    }
+
+    const startTime = performance.now();
+    const renderOrbit = (now) => {
+        const elapsed = prefersReducedMotion ? 0 : (now - startTime) / 1000;
+
+        floatingChips.forEach((chip, i) => {
+            const band = bands[i % bands.length];
+            const angle = startAngles[i] + elapsed * band.speed;
+            const depth = (Math.sin(angle) + 1) / 2; // 0 = behind portrait, 1 = in front
+            const x = Math.cos(angle) * radiusX;
+            const y = band.cy * stageH + Math.sin(angle) * band.ry * stageH;
+
+            chip.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(0.76 + 0.24 * depth).toFixed(3)})`;
+            chip.style.opacity = (0.28 + 0.72 * depth).toFixed(3);
+            chip.style.zIndex = (!band.alwaysBehind && depth > 0.5) ? '3' : '1';
+        });
+
+        if (canHover && !prefersReducedMotion && heroCutout) {
+            stageCurX += (stageTargetX - stageCurX) * 0.08;
+            stageCurY += (stageTargetY - stageCurY) * 0.08;
+            heroCutout.style.transform = `translate3d(${(stageCurX * 6).toFixed(1)}px, ${(stageCurY * 4).toFixed(1)}px, 0)`;
+        }
+
+        if (!prefersReducedMotion) {
+            requestAnimationFrame(renderOrbit);
+        }
+    };
+
+    renderOrbit(startTime);
+}
+
+/* --- Click-to-Switch Half-Body Cutout Portraits --- */
+const cutoutDots = document.querySelectorAll('.cutout-dot');
+const cutoutPhotos = ['hero-portrait.png', 'hero-portrait-2.png', 'hero-portrait-3.png'];
+let currentCutoutIdx = 0;
+
+if (heroCutout) {
+    cutoutPhotos.slice(1).forEach(src => {
         const pre = new Image();
         pre.src = src;
     });
 
-    const setPhoto = (nextIndex) => {
-        if (nextIndex === currentPhotoIndex) return;
-        currentPhotoIndex = nextIndex;
-        avatarImg.classList.add('switching');
-        photoDots.forEach((dot, i) => dot.classList.toggle('active', i === currentPhotoIndex));
-        if (photoCounter) {
-            photoCounter.textContent = `${currentPhotoIndex + 1} / ${profilePhotos.length}`;
-        }
+    const setCutout = (idx) => {
+        if (idx === currentCutoutIdx) return;
+        currentCutoutIdx = idx;
+        heroCutout.classList.add('switching');
+        cutoutDots.forEach((dot, i) => dot.classList.toggle('active', i === currentCutoutIdx));
         setTimeout(() => {
-            avatarImg.src = profilePhotos[currentPhotoIndex];
-            avatarImg.classList.remove('switching');
-        }, 160);
+            heroCutout.src = cutoutPhotos[currentCutoutIdx];
+            heroCutout.classList.remove('switching');
+        }, 170);
     };
 
-    const nextPhoto = () => setPhoto((currentPhotoIndex + 1) % profilePhotos.length);
+    const nextCutout = () => setCutout((currentCutoutIdx + 1) % cutoutPhotos.length);
 
-    avatarWrap.addEventListener('click', nextPhoto);
-    avatarWrap.addEventListener('keydown', (e) => {
+    heroCutout.addEventListener('click', nextCutout);
+    heroCutout.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            nextPhoto();
+            nextCutout();
         }
     });
 
-    photoDots.forEach(dot => {
-        dot.addEventListener('click', (e) => {
-            e.stopPropagation();
+    cutoutDots.forEach(dot => {
+        dot.addEventListener('click', () => {
             const idx = Number(dot.dataset.index);
-            if (!Number.isNaN(idx)) setPhoto(idx);
+            if (!Number.isNaN(idx)) setCutout(idx);
         });
     });
+}
+
+/* --- Scroll-Driven Hero Parallax (--hero) --- */
+if (!prefersReducedMotion) {
+    let heroScrollTick = false;
+    const updateHeroScroll = () => {
+        heroScrollTick = false;
+        const p = Math.min(1, window.scrollY / (window.innerHeight * 0.9));
+        document.documentElement.style.setProperty('--hero', p.toFixed(4));
+    };
+    window.addEventListener('scroll', () => {
+        if (!heroScrollTick) {
+            heroScrollTick = true;
+            requestAnimationFrame(updateHeroScroll);
+        }
+    }, { passive: true });
+    updateHeroScroll();
 }
 
 /* --- Active Nav Link on Scroll --- */
