@@ -22,7 +22,6 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
-  background-color: #080808;
 }
 
 body {
@@ -1091,7 +1090,6 @@ footer {
 
 /* Light Theme (Crisp Daylight Mesh) */
 html[data-theme="light"] {
-  background-color: #f6f8fc;
   --bg-color: #f6f8fc;
   --text-color: #0f172a;
   --text-muted: #475569;
