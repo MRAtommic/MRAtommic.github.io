@@ -237,7 +237,7 @@ if (whoamiEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) 
     setTimeout(typeCmd, 450);
 }
 
-/* --- Hero Stage 3D Elliptical Chip Orbit + Scroll Sink + Cutout Parallax --- */
+/* --- Hero Stage 3D Elliptical Chip Orbit + Scroll Sink --- */
 const heroStage = document.getElementById('hero-stage');
 const heroCutout = document.getElementById('hero-cutout');
 const floatingChips = Array.from(document.querySelectorAll('.floating-code'));
@@ -266,19 +266,6 @@ if (heroStage && floatingChips.length) {
     measureStage();
     window.addEventListener('resize', measureStage);
 
-    let stageTargetX = 0;
-    let stageTargetY = 0;
-    let stageCurX = 0;
-    let stageCurY = 0;
-    const canHover = window.matchMedia('(hover: hover)').matches;
-
-    if (canHover && !prefersReducedMotion) {
-        document.addEventListener('mousemove', (e) => {
-            stageTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
-            stageTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
-        });
-    }
-
     const startTime = performance.now();
     const renderOrbit = (now) => {
         const elapsed = prefersReducedMotion ? 0 : (now - startTime) / 1000;
@@ -294,12 +281,6 @@ if (heroStage && floatingChips.length) {
             chip.style.opacity = (0.28 + 0.72 * depth).toFixed(3);
             chip.style.zIndex = (!band.alwaysBehind && depth > 0.5) ? '3' : '1';
         });
-
-        if (canHover && !prefersReducedMotion && heroCutout) {
-            stageCurX += (stageTargetX - stageCurX) * 0.08;
-            stageCurY += (stageTargetY - stageCurY) * 0.08;
-            heroCutout.style.transform = `translate3d(${(stageCurX * 6).toFixed(1)}px, ${(stageCurY * 4).toFixed(1)}px, 0)`;
-        }
 
         if (!prefersReducedMotion) {
             requestAnimationFrame(renderOrbit);
